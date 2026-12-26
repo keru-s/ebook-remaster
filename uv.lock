@@ -13,10 +13,9 @@ wheels = [
 
 [[package]]
 name = "ebook-remaster"
-version = "0.1.0"
+version = "0.1.1"
 source = { virtual = "." }
 dependencies = [
-    { name = "epubcheck" },
     { name = "fonttools" },
     { name = "lxml" },
     { name = "mobi" },
@@ -30,9 +29,14 @@ dependencies = [
     { name = "vtracer" },
 ]
 
+[package.optional-dependencies]
+epubcheck = [
+    { name = "epubcheck" },
+]
+
 [package.metadata]
 requires-dist = [
-    { name = "epubcheck", specifier = ">=5.2" },
+    { name = "epubcheck", marker = "extra == 'epubcheck'", specifier = ">=5.2" },
     { name = "fonttools", specifier = ">=4.55" },
     { name = "lxml", specifier = ">=5" },
     { name = "mobi", specifier = ">=0.4.1" },
@@ -45,6 +49,7 @@ requires-dist = [
     { name = "rapidocr-onnxruntime", specifier = ">=1.4" },
     { name = "vtracer", specifier = ">=0.6" },
 ]
+provides-extras = ["epubcheck"]
 
 [[package]]
 name = "epubcheck"

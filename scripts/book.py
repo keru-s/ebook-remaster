@@ -42,6 +42,11 @@ def main():
     build.add_argument("work", type=Path)
     build.add_argument("output", type=Path)
     build.add_argument("--format", choices=["both", "pdf", "epub"], default="both")
+    build.add_argument(
+        "--epubcheck",
+        action="store_true",
+        help="在 Python 检查之外运行 EPUBCheck，需安装可选依赖和 Java",
+    )
     build.add_argument("--cover", type=Path, help="使用设计好的完整封面，比例 2:3")
     build.add_argument("--font", help="封面字体路径，TTC 可追加 #序号")
     build.add_argument("--photo-side", type=int, help="在成品内缩小 JPEG 长边，单位像素")
@@ -75,6 +80,8 @@ def main():
     else:
         from publish import publish
 
+        if a.epubcheck and a.format == "pdf":
+            cli.error("--epubcheck 仅适用于 epub 或 both")
         publish(a)
 
 

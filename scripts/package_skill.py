@@ -22,6 +22,7 @@ FILES = (
     "scripts/art.py",
     "scripts/proof.py",
     "scripts/publish.py",
+    "scripts/validation.py",
     "scripts/reader.css",
     "scripts/print.css",
     "scripts/package_skill.py",

@@ -2,7 +2,6 @@
 
 import io
 import re
-import subprocess
 import tempfile
 import uuid
 import zipfile
@@ -16,17 +15,11 @@ from common import ATTRS, TAGS, check, inside, save, slug, text
 from lxml import etree as E
 from PIL import Image
 from proof import audit, original
+from validation import MIME, run_epubcheck, validate_epub
 
 HERE = Path(__file__).resolve().parent
 CSS = (HERE / "reader.css").read_text(encoding="utf8")
 NS = 'xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"'
-MIME = {
-    "svg": "image/svg+xml",
-    "jpg": "image/jpeg",
-    "png": "image/png",
-    "xhtml": "application/xhtml+xml",
-    "css": "text/css",
-}
 CONTAINER = b'<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OPS/package.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'
 
 
@@ -194,17 +187,7 @@ def epub(path, files, meta):
             z.testzip() is None and all(z.read("OPS/" + n) == data for n, data in files.items()),
             "EPUB 回读不一致",
         )
-    from importlib.util import find_spec
-
-    jar = Path(find_spec("epubcheck").origin).with_name("epubcheck.jar")
-    result = subprocess.run(
-        ["java", "-jar", str(jar), str(path), "--failonwarnings"],
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    check(result.returncode == 0, (result.stdout + result.stderr)[:3000])
-    return "passed"
+    return validate_epub(path)
 
 
 def render_pdf(tab, tmp, path, meta, printable):
@@ -295,7 +278,9 @@ def publish(args):
             f.write_bytes(data)
         (dest / (title + "-封面.jpg")).write_bytes(files["cover.jpg"])
         if args.format != "pdf":
-            report["epubcheck"] = epub(dest / (title + ".epub"), files, meta)
+            path = dest / (title + ".epub")
+            report["python_epub"] = epub(path, files, meta)
+            report["epubcheck"] = run_epubcheck(path) if args.epubcheck else "not_requested"
         with sync_playwright() as p:
             chrome = p.chromium.launch(
                 channel=None if Path(p.chromium.executable_path).exists() else "chrome"

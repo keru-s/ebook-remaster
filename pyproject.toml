@@ -1,12 +1,16 @@
 [project]
 name = "ebook-remaster"
-version = "0.1.0"
+version = "0.1.1"
 requires-python = ">=3.12,<3.13"
 dependencies = [
  "pymupdf>=1.25", "pillow>=11", "lxml>=5", "fonttools>=4.55",
  "opencc-python-reimplemented>=0.1.7", "rapidocr-onnxruntime>=1.4",
- "mobi>=0.4.1", "epubcheck>=5.2", "playwright>=1.50", "vtracer>=0.6",
+ "mobi>=0.4.1", "playwright>=1.50", "vtracer>=0.6",
  "numpy>=2", "opencv-python>=4.9",
 ]
+
+[project.optional-dependencies]
+epubcheck = ["epubcheck>=5.2"]
+
 [tool.ruff]
 line-length = 105

@@ -25,6 +25,40 @@ def run(*args, failure=None):
         print(result.stdout.strip())
 
 
+def check_broken_books(folder, book):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from validation import validate_epub
+
+    with zipfile.ZipFile(book) as z:
+        original = {name: z.read(name) for name in z.namelist()}
+    for name, old, new, error in [
+        ("mimetype", "application/epub+zip", "text/plain", "mimetype"),
+        ("OPS/assets/tide.svg", None, None, "清单资源不存在"),
+        ("OPS/body1.xhtml", 'src="assets/tide.svg"', 'src="assets/missing.svg"', "图片引用无效"),
+        ("OPS/body1.xhtml", 'id="n"', 'id="ref"', "重复或空白锚点"),
+        ("OPS/body1.xhtml", '#n"', '#lost"', "书内引用失效"),
+        ("OPS/nav.xhtml", 'epub:type="toc"', 'epub:type="other"', "toc 导航"),
+        ("OPS/package.opf", 'idref="', 'idref="missing-', "阅读顺序"),
+        ("OPS/package.opf", 'properties="cover-image"', "", "封面标记"),
+    ]:
+        bad = folder / "invalid.epub"
+        with zipfile.ZipFile(bad, "w") as z:
+            for entry, data in original.items():
+                if entry == name:
+                    if old is None:
+                        continue
+                    assert old.encode() in data, old
+                    data = data.replace(old.encode(), new.encode(), 1)
+                z.writestr(entry, data)
+        try:
+            validate_epub(bad)
+        except ValueError as exc:
+            assert error in str(exc), exc
+        else:
+            raise AssertionError(f"漏报 {error}")
+        bad.unlink()
+
+
 def exercise(folder):
     src = folder / "source.txt"
     work = folder / "edit"
@@ -72,6 +106,10 @@ def exercise(folder):
     meta["units"]["p00001"]["review"] = "核对原稿两段正文，新增示意图与往返注释"
     (work / "book.json").write_text(json.dumps(meta), encoding="utf8")
     run("build", work, out, "--final")
+    report = json.loads((work / "build.json").read_text(encoding="utf8"))
+    assert report["python_epub"]["status"] == "passed" and report["python_epub"]["toc"] == 2
+    assert report["epubcheck"] == "not_requested"
+    check_broken_books(folder, out / "潮汐手记.epub")
     assert src.read_text(encoding="utf8") == old
     assert sorted(p.suffix for p in out.iterdir()) == [".epub", ".jpg", ".pdf"]
     with zipfile.ZipFile(out / "潮汐手记.epub") as z:
@@ -114,7 +152,10 @@ def exercise(folder):
     )
     assert "退潮" in (folder / "pdf/draft/p00003.xhtml").read_text(encoding="utf8")
     src.write_text(old + "。", encoding="utf8")
-    run("build", work, folder / "changed", failure="原件已改变")
+    try:
+        run("build", work, folder / "changed", failure="原件已改变")
+    finally:
+        src.write_text(old, encoding="utf8")
     print("PASS")
 
 
