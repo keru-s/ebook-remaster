@@ -1,0 +1,4 @@
+interface:
+  display_name: "电子书高清重排"
+  short_description: "扫描件 OCR、繁转简、插图重绘与校对，生成微信读书用 EPUB、PDF 和独立封面"
+  default_prompt: "用 $ebook-remaster 将这本书重排成简体横排，校对图文，交付 EPUB、PDF 和独立封面。"

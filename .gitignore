@@ -1,0 +1,17 @@
+*
+!/.gitignore
+!/SKILL.md
+!/README.md
+!/pyproject.toml
+!/uv.lock
+!/agents/
+!/agents/openai.yaml
+!/references/
+!/references/*.md
+!/scripts/
+!/scripts/*.py
+!/scripts/*.css
+!/tests/
+!/tests/smoke.py
+!/docs/
+!/docs/preview.jpg

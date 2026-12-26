@@ -1,0 +1,14 @@
+@page {size:148mm 222mm; margin:18mm 16mm 19mm;
+  @bottom-center {content: counter(page); font:9pt serif; color:#48565a}}
+@page:first {margin:0; @bottom-center {content:none}}
+body {margin:0; font-family:"Songti SC","Noto Serif CJK SC",serif; font-size:11.5pt; color:#172326}
+h1,h2,h3,h4 {color:#134f54; font-family:"PingFang SC","Noto Sans CJK SC",sans-serif}
+h1 {break-before:page; padding-top:9mm}
+h2 {border-left:3pt solid #bc7847; padding-left:.5em}
+.cover {height:222mm; break-after:page}
+.cover img {display:block; width:148mm; height:222mm; max-height:none}
+nav {break-after:page; font-size:10.5pt}
+nav li {margin:0}
+nav h1,main>section:first-child>h1:first-child {break-before:auto}
+figure img,main img {max-height:147mm}
+a {text-decoration:none; color:#134f54}
